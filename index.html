@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZUNEXA</title>
+  <style>
+    body { font-family: sans-serif; margin: 0; padding: 16px 16px 90px; background: #f2f2f2; }
+    .message { background: white; padding: 12px 16px; border-radius: 18px;
+      margin: 8px auto 8px 0; width: fit-content; max-width: 80%; overflow-wrap: anywhere; }
+    .moi { background: #0a7d5a; color: white; margin: 8px 0 8px auto; }
+    .barre { position: fixed; bottom: 0; left: 0; right: 0; display: flex;
+      gap: 8px; padding: 12px; background: white; }
+    input { flex: 1; min-width: 0; padding: 12px; font-size: 16px; }
+    button { padding: 12px 16px; }
+  </style>
+</head>
+<body>
+  <h2>ZUNEXA</h2>
+  <button id="nom">Mon nom</button>
+  <button id="sortir">Déconnexion</button>
+  <div id="messages"></div>
+  <div class="barre">
+    <input id="texte" maxlength="500" placeholder="Écris un message">
+    <button id="envoyer">Envoyer</button>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, updateProfile, signOut }
+      from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, query, orderBy, limitToLast,
+      onSnapshot, serverTimestamp }
+      from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAPLaEU-_h2nzlROt-hM_ucey64jDR2-HY",
+      authDomain: "zunexa-3b816.firebaseapp.com",
+      projectId: "zunexa-3b816",
+      storageBucket: "zunexa-3b816.firebasestorage.app",
+      messagingSenderId: "899170188584",
+      appId: "1:899170188584:web:cf7050457773a716d6e41d"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const messages = collection(getFirestore(app), "messages");
+    const $ = id => document.getElementById(id);
+
+    let arret;
+    onAuthStateChanged(auth, user => {
+      if (arret) arret();
+      if (!user) { location.href = "Connexion.html"; return; }
+
+      arret = onSnapshot(query(messages, orderBy("date"), limitToLast(50)), liste => {
+        $("messages").replaceChildren(...liste.docs.map(doc => {
+          const m = doc.data();
+          const bulle = document.createElement("div");
+          bulle.className = m.uid === user.uid ? "message moi" : "message";
+          bulle.textContent = m.nom + " : " + m.texte;
+          return bulle;
+        }));
+        scrollTo(0, document.body.scrollHeight);
+      }, e => { if (auth.currentUser) alert("Erreur : " + e.code); });
+    });
+
+    $("nom").onclick = async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+      const nom = (prompt("Ton nom :", user.displayName || "") || "").trim().slice(0, 30);
+      if (!nom) return;
+      try {
+        await updateProfile(user, { displayName: nom });
+        alert("Nom enregistré : " + nom);
+      } catch (e) { alert("Erreur : " + e.code); }
+    };
+
+    $("sortir").onclick = () => signOut(auth);
+
+    $("envoyer").onclick = async () => {
+      const texte = $("texte").value.trim();
+      const user = auth.currentUser;
+      if (!texte || !user) return;
+      $("texte").value = "";
+      try {
+        await addDoc(messages, { uid: user.uid,
+          nom: user.displayName || user.email.split("@")[0].slice(0, 30),
+          texte, date: serverTimestamp() });
+      } catch (e) { alert("Erreur : " + e.code); }
+    };
+  </script>
+</body>
+</html>
