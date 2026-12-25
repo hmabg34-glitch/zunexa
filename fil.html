@@ -6,9 +6,10 @@
   <title>ZUNEXA - Fil</title>
   <style>
     body { font-family: sans-serif; margin: 0; padding: 16px; background: #f2f2f2; }
-    textarea, button { width: 100%; box-sizing: border-box; padding: 12px; font-size: 16px; }
+    textarea, #publier { width: 100%; box-sizing: border-box; padding: 12px; font-size: 16px; }
     .post { background: white; padding: 12px; border-radius: 12px; margin-top: 12px;
       white-space: pre-wrap; overflow-wrap: anywhere; }
+    .post button { padding: 8px 14px; margin-top: 8px; font-size: 15px; }
     small { color: gray; }
   </style>
 </head>
@@ -24,7 +25,7 @@
     import { getAuth, onAuthStateChanged }
       from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
     import { getFirestore, collection, addDoc, query, orderBy, limit,
-      onSnapshot, serverTimestamp }
+      onSnapshot, serverTimestamp, updateDoc, arrayUnion, arrayRemove }
       from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -46,15 +47,27 @@
       if (arret) arret();
       if (!user) { location.href = "Connexion.html"; return; }
       arret = onSnapshot(query(publications, orderBy("date", "desc"), limit(30)), liste => {
-        $("fil").replaceChildren(...liste.docs.map(doc => {
-          const p = doc.data({ serverTimestamps: "estimate" });
+        $("fil").replaceChildren(...liste.docs.map(d => {
+          const p = d.data({ serverTimestamps: "estimate" });
           const carte = document.createElement("div");
           carte.className = "post";
           const entete = document.createElement("small");
           entete.textContent = p.nom + " · " + p.date.toDate().toLocaleString("fr-FR");
           const texte = document.createElement("div");
           texte.textContent = p.texte;
-          carte.append(entete, texte);
+
+          const fans = new Set(p.jaime || []);
+          const aime = fans.has(user.uid);
+          const bouton = document.createElement("button");
+          bouton.textContent = (aime ? "❤️ " : "🤍 ") + "J'aime · " + fans.size;
+          bouton.onclick = async () => {
+            try {
+              await updateDoc(d.ref, {
+                jaime: aime ? arrayRemove(user.uid) : arrayUnion(user.uid) });
+            } catch (e) { alert("Erreur : " + e.code); }
+          };
+
+          carte.append(entete, texte, bouton);
           return carte;
         }));
       }, e => alert("Erreur : " + e.code));
