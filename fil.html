@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ZUNEXA - Fil</title>
+  <style>
+    body { font-family: sans-serif; margin: 0; padding: 16px; background: #f2f2f2; }
+    textarea, button { width: 100%; box-sizing: border-box; padding: 12px; font-size: 16px; }
+    .post { background: white; padding: 12px; border-radius: 12px; margin-top: 12px;
+      white-space: pre-wrap; overflow-wrap: anywhere; }
+    small { color: gray; }
+  </style>
+</head>
+<body>
+  <h2>ZUNEXA</h2>
+  <p><a href="index.html">💬 Discussion</a></p>
+  <textarea id="texte" rows="3" maxlength="500" placeholder="Quoi de neuf ?"></textarea>
+  <button id="publier">Publier</button>
+  <div id="fil"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged }
+      from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, query, orderBy, limit,
+      onSnapshot, serverTimestamp }
+      from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAPLaEU-_h2nzlROt-hM_ucey64jDR2-HY",
+      authDomain: "zunexa-3b816.firebaseapp.com",
+      projectId: "zunexa-3b816",
+      storageBucket: "zunexa-3b816.firebasestorage.app",
+      messagingSenderId: "899170188584",
+      appId: "1:899170188584:web:cf7050457773a716d6e41d"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const publications = collection(getFirestore(app), "publications");
+    const $ = id => document.getElementById(id);
+
+    let arret;
+    onAuthStateChanged(auth, user => {
+      if (arret) arret();
+      if (!user) { location.href = "Connexion.html"; return; }
+      arret = onSnapshot(query(publications, orderBy("date", "desc"), limit(30)), liste => {
+        $("fil").replaceChildren(...liste.docs.map(doc => {
+          const p = doc.data({ serverTimestamps: "estimate" });
+          const carte = document.createElement("div");
+          carte.className = "post";
+          const entete = document.createElement("small");
+          entete.textContent = p.nom + " · " + p.date.toDate().toLocaleString("fr-FR");
+          const texte = document.createElement("div");
+          texte.textContent = p.texte;
+          carte.append(entete, texte);
+          return carte;
+        }));
+      }, e => alert("Erreur : " + e.code));
+    });
+
+    $("publier").onclick = async () => {
+      const texte = $("texte").value.trim();
+      const user = auth.currentUser;
+      if (!texte || !user) return;
+      $("texte").value = "";
+      try {
+        await addDoc(publications, { uid: user.uid,
+          nom: user.displayName || user.email.split("@")[0].slice(0, 30),
+          texte, date: serverTimestamp() });
+      } catch (e) { alert("Erreur : " + e.code); }
+    };
+  </script>
+</body>
+</html>
