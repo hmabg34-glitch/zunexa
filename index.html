@@ -33,7 +33,7 @@
     import { getAuth, onAuthStateChanged, signOut }
       from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc, collection, addDoc, query, orderBy, limitToLast,
-      onSnapshot, serverTimestamp }
+      onSnapshot, serverTimestamp, deleteDoc }
       from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -58,6 +58,20 @@
         metier: "", ville: "", apropos: "" });
     }
 
+    const ADMINS = ["y2gephwmR9eVMhOZr0x9ehMDrPA3", "8GzY5r9dVwMbvHUMPVhkjPmOrPH2"];
+    function boutonSupprimer(ref, question) {
+      const b = document.createElement("button");
+      b.textContent = "🗑️";
+      b.title = "Supprimer (admin)";
+      b.style.cssText = "background:none;padding:0 0 0 10px;margin:0;width:auto;display:inline";
+      b.onclick = async () => {
+        if (!confirm(question)) return;
+        try { await deleteDoc(ref); }
+        catch (e) { alert("Erreur : " + e.code); }
+      };
+      return b;
+    }
+
     let arret;
     onAuthStateChanged(auth, user => {
       if (arret) arret();
@@ -74,6 +88,7 @@
           lien.textContent = m.nom;
           lien.style.cssText = "color:inherit;font-weight:700;text-decoration:none";
           bulle.append(lien, " : " + m.texte);
+          if (ADMINS.includes(user.uid)) bulle.append(boutonSupprimer(doc.ref, "Supprimer ce message ?"));
           return bulle;
         }));
         scrollTo(0, document.body.scrollHeight);

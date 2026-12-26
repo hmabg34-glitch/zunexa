@@ -68,6 +68,20 @@
       return e;
     };
 
+    const ADMINS = ["y2gephwmR9eVMhOZr0x9ehMDrPA3", "8GzY5r9dVwMbvHUMPVhkjPmOrPH2"];
+    function boutonSupprimer(ref, question) {
+      const b = document.createElement("button");
+      b.textContent = "🗑️";
+      b.title = "Supprimer (admin)";
+      b.style.cssText = "background:none;padding:0 0 0 10px;margin:0;width:auto;display:inline";
+      b.onclick = async () => {
+        if (!confirm(question)) return;
+        try { await deleteDoc(ref); }
+        catch (e) { alert("Erreur : " + e.code); }
+      };
+      return b;
+    }
+
     // Les cartes sont gardées : un « J'aime » ne ferme pas les commentaires.
     const cartes = new Map();
     function creerCarte(ref) {
@@ -100,7 +114,10 @@
         c.arret = onSnapshot(query(commentaires, orderBy("date"), limitToLast(50)), docs => {
           liste.replaceChildren(...docs.docs.map(d => {
             const m = d.data();
-            return el("div", "com", m.nom + " : " + m.texte);
+            const com = el("div", "com", m.nom + " : " + m.texte);
+            if (ADMINS.includes(auth.currentUser.uid))
+              com.append(boutonSupprimer(d.ref, "Supprimer ce commentaire ?"));
+            return com;
           }));
         }, e => alert("Erreur : " + e.code));
       };
@@ -138,7 +155,7 @@
           lien.style.cssText = "color:#06103a;font-weight:700;text-decoration:none";
           c.entete.replaceChildren(lien, " · " + p.date.toDate().toLocaleString("fr-FR"));
           c.texte.textContent = p.texte;
-          c.supprimer.hidden = p.uid !== user.uid;
+          c.supprimer.hidden = p.uid !== user.uid && !ADMINS.includes(user.uid);
           const fans = new Set(p.jaime || []);
           const aime = fans.has(user.uid);
           c.jaime.textContent = (aime ? "❤️ " : "🤍 ") + "J'aime · " + fans.size;
