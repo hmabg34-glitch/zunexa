@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>ZUNEXA - Profil</title>
+  <link rel="icon" href="icone.png">
+  <link rel="apple-touch-icon" href="icone.png">
+  <link rel="stylesheet" href="style.css?v=3">
+  <style>
+    .avatar { width: 84px; height: 84px; border-radius: 50%; margin: 0 auto 10px; display: flex;
+      align-items: center; justify-content: center; font-size: 36px; font-weight: 700;
+      color: white; background: linear-gradient(135deg, #0a7bff, #0047d6); }
+    .fiche { text-align: center; }
+    .fiche h2 { margin: 4px 0; }
+    .fiche p { margin: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    #form { margin-top: 12px; }
+    #form input, #form textarea { margin-top: 8px; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="icone.png" alt="">
+    <strong>ZUNEXA</strong>
+  </header>
+  <main>
+    <div class="carte fiche">
+      <div id="avatar" class="avatar"></div>
+      <h2 id="vnom"></h2>
+      <p id="vmetier"></p>
+      <p id="vville"></p>
+      <p id="vapropos"></p>
+    </div>
+    <form id="form" class="carte" hidden>
+      <strong>Modifier mon profil</strong>
+      <input id="nom" maxlength="30" placeholder="Nom" required>
+      <input id="metier" maxlength="60" placeholder="Métier (ex. : technicien GSM)">
+      <input id="ville" maxlength="40" placeholder="Ville">
+      <textarea id="apropos" rows="3" maxlength="300" placeholder="À propos de moi"></textarea>
+      <button id="enregistrer">Enregistrer</button>
+    </form>
+  </main>
+  <nav>
+    <a href="fil.html">📰<span>Fil</span></a>
+    <a href="index.html">💬<span>Discussion</span></a>
+    <a href="profil.html" class="actif">👤<span>Profil</span></a>
+  </nav>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, updateProfile }
+      from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc }
+      from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAPLaEU-_h2nzlROt-hM_ucey64jDR2-HY",
+      authDomain: "zunexa-3b816.firebaseapp.com",
+      projectId: "zunexa-3b816",
+      storageBucket: "zunexa-3b816.firebasestorage.app",
+      messagingSenderId: "899170188584",
+      appId: "1:899170188584:web:cf7050457773a716d6e41d"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const $ = id => document.getElementById(id);
+
+    function afficher(p) {
+      $("vnom").textContent = p.nom;
+      $("avatar").textContent = (Array.from(p.nom)[0] || "?").toUpperCase();
+      $("vmetier").textContent = p.metier ? "💼 " + p.metier : "";
+      $("vville").textContent = p.ville ? "📍 " + p.ville : "";
+      $("vapropos").textContent = p.apropos || "";
+    }
+
+    onAuthStateChanged(auth, async user => {
+      if (!user) { location.href = "Connexion.html"; return; }
+      const uid = new URLSearchParams(location.search).get("u") || user.uid;
+      const moi = uid === user.uid;
+      try {
+        const fiche = await getDoc(doc(db, "profils", uid));
+        const p = fiche.data() || { nom: moi
+          ? user.displayName || user.email.split("@")[0].slice(0, 30)
+          : "Membre" };
+        afficher(p);
+        if (!moi) {
+          if (!fiche.exists()) $("vapropos").textContent = "Ce membre n'a pas encore rempli son profil.";
+          return;
+        }
+        for (const champ of ["nom", "metier", "ville", "apropos"]) $(champ).value = p[champ] || "";
+        $("form").hidden = false;
+      } catch (e) { alert("Erreur : " + e.code); }
+    });
+
+    $("form").onsubmit = async ev => {
+      ev.preventDefault();
+      const user = auth.currentUser;
+      const p = {};
+      for (const champ of ["nom", "metier", "ville", "apropos"]) p[champ] = $(champ).value.trim();
+      if (!user || !p.nom) return;
+      try {
+        await setDoc(doc(db, "profils", user.uid), p);
+        await updateProfile(user, { displayName: p.nom });
+        afficher(p);
+        alert("Profil enregistré ✅");
+      } catch (e) { alert("Erreur : " + e.code); }
+    };
+  </script>
+</body>
+</html>

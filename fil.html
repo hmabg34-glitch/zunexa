@@ -35,6 +35,7 @@
   <nav>
     <a href="fil.html" class="actif">📰<span>Fil</span></a>
     <a href="index.html">💬<span>Discussion</span></a>
+    <a href="profil.html">👤<span>Profil</span></a>
   </nav>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
@@ -131,7 +132,10 @@
           const p = d.data({ serverTimestamps: "estimate" });
           let c = cartes.get(d.id);
           if (!c) { c = creerCarte(d.ref); cartes.set(d.id, c); }
-          c.entete.textContent = p.nom + " · " + p.date.toDate().toLocaleString("fr-FR");
+          const lien = el("a", "", p.nom);
+          lien.href = "profil.html?u=" + encodeURIComponent(p.uid);
+          lien.style.cssText = "color:#06103a;font-weight:700;text-decoration:none";
+          c.entete.replaceChildren(lien, " · " + p.date.toDate().toLocaleString("fr-FR"));
           c.texte.textContent = p.texte;
           c.supprimer.hidden = p.uid !== user.uid;
           const fans = new Set(p.jaime || []);

@@ -13,7 +13,6 @@
   <header>
     <img src="icone.png" alt="">
     <strong>ZUNEXA</strong>
-    <button id="nom" class="leger">Mon nom</button>
     <button id="sortir" class="leger">Quitter</button>
   </header>
   <main class="discussion">
@@ -26,10 +25,11 @@
   <nav>
     <a href="fil.html">📰<span>Fil</span></a>
     <a href="index.html" class="actif">💬<span>Discussion</span></a>
+    <a href="profil.html">👤<span>Profil</span></a>
   </nav>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import { getAuth, onAuthStateChanged, updateProfile, signOut }
+    import { getAuth, onAuthStateChanged, signOut }
       from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
     import { getFirestore, collection, addDoc, query, orderBy, limitToLast,
       onSnapshot, serverTimestamp }
@@ -59,23 +59,16 @@
           const m = doc.data();
           const bulle = document.createElement("div");
           bulle.className = m.uid === user.uid ? "message moi" : "message";
-          bulle.textContent = m.nom + " : " + m.texte;
+          const lien = document.createElement("a");
+          lien.href = "profil.html?u=" + encodeURIComponent(m.uid);
+          lien.textContent = m.nom;
+          lien.style.cssText = "color:inherit;font-weight:700;text-decoration:none";
+          bulle.append(lien, " : " + m.texte);
           return bulle;
         }));
         scrollTo(0, document.body.scrollHeight);
       }, e => { if (auth.currentUser) alert("Erreur : " + e.code); });
     });
-
-    $("nom").onclick = async () => {
-      const user = auth.currentUser;
-      if (!user) return;
-      const nom = (prompt("Ton nom :", user.displayName || "") || "").trim().slice(0, 30);
-      if (!nom) return;
-      try {
-        await updateProfile(user, { displayName: nom });
-        alert("Nom enregistré : " + nom);
-      } catch (e) { alert("Erreur : " + e.code); }
-    };
 
     $("sortir").onclick = () => signOut(auth);
 
