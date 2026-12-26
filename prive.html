@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>ZUNEXA - Message privé</title>
+  <link rel="icon" href="icone.png">
+  <link rel="stylesheet" href="style.css?v=3">
+  <style>
+    h3 { margin: 0 0 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="icone.png" alt="">
+    <strong>ZUNEXA</strong>
+  </header>
+  <main class="discussion">
+    <h3 id="titre">🔒 Message privé</h3>
+    <div id="messages"></div>
+  </main>
+  <div class="barre">
+    <input id="texte" maxlength="500" placeholder="Message privé">
+    <button id="envoyer">Envoyer</button>
+  </div>
+  <nav>
+    <a href="fil.html">📰<span>Fil</span></a>
+    <a href="index.html">💬<span>Discussion</span></a>
+    <a href="membres.html" class="actif">👥<span>Membres</span></a>
+    <a href="profil.html">👤<span>Profil</span></a>
+  </nav>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged }
+      from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import { getFirestore, collection, doc, getDoc, query, orderBy, limitToLast,
+      onSnapshot, serverTimestamp, writeBatch }
+      from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAPLaEU-_h2nzlROt-hM_ucey64jDR2-HY",
+      authDomain: "zunexa-3b816.firebaseapp.com",
+      projectId: "zunexa-3b816",
+      storageBucket: "zunexa-3b816.firebasestorage.app",
+      messagingSenderId: "899170188584",
+      appId: "1:899170188584:web:cf7050457773a716d6e41d"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const $ = id => document.getElementById(id);
+    const erreur = e => alert("Erreur : " + e.code);
+
+    const autre = new URLSearchParams(location.search).get("u");
+
+    onAuthStateChanged(auth, async user => {
+      if (!user) { location.href = "Connexion.html"; return; }
+      if (!autre || autre === user.uid) { location.href = "membres.html"; return; }
+      const membres = [user.uid, autre].sort();
+      const conversation = doc(db, "conversations", membres.join("_"));
+      const messages = collection(conversation, "messages");
+
+      onSnapshot(query(messages, orderBy("date"), limitToLast(50)), liste => {
+        $("messages").replaceChildren(...liste.docs.map(d => {
+          const m = d.data();
+          const bulle = document.createElement("div");
+          bulle.className = m.uid === user.uid ? "message moi" : "message";
+          bulle.textContent = m.texte;
+          return bulle;
+        }));
+        scrollTo(0, document.body.scrollHeight);
+      }, erreur);
+
+      $("envoyer").onclick = async () => {
+        const texte = $("texte").value.trim();
+        if (!texte) return;
+        $("texte").value = "";
+        const lot = writeBatch(db);
+        lot.set(conversation, { membres, dernier: texte, date: serverTimestamp() });
+        lot.set(doc(messages), { uid: user.uid, texte, date: serverTimestamp() });
+        try { await lot.commit(); }
+        catch (e) { $("texte").value = texte; erreur(e); }
+      };
+
+      try {
+        const fiche = await getDoc(doc(db, "profils", autre));
+        $("titre").textContent = "🔒 " + (fiche.data()?.nom || "Membre");
+      } catch (e) { erreur(e); }
+    });
+  </script>
+</body>
+</html>

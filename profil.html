@@ -32,6 +32,7 @@
       <p id="vmetier"></p>
       <p id="vville"></p>
       <p id="vapropos"></p>
+      <button id="ecrire" hidden>✉️ Écrire</button>
     </div>
     <form id="form" class="carte" hidden>
       <strong>Modifier mon profil</strong>
@@ -45,6 +46,7 @@
   <nav>
     <a href="fil.html">📰<span>Fil</span></a>
     <a href="index.html">💬<span>Discussion</span></a>
+    <a href="membres.html">👥<span>Membres</span></a>
     <a href="profil.html" class="actif">👤<span>Profil</span></a>
   </nav>
   <script type="module">
@@ -87,6 +89,8 @@
           : "Membre" };
         afficher(p);
         if (!moi) {
+          $("ecrire").hidden = false;
+          $("ecrire").onclick = () => location.href = "prive.html?u=" + encodeURIComponent(uid);
           if (!fiche.exists()) $("vapropos").textContent = "Ce membre n'a pas encore rempli son profil.";
           return;
         }
