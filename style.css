@@ -1,0 +1,34 @@
+* { box-sizing: border-box; }
+body { font-family: system-ui, sans-serif; margin: 0; background: #eef2fb; color: #06103a; }
+header { position: sticky; top: 0; display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px; background: white; box-shadow: 0 1px 6px #0002; z-index: 2; }
+header img { width: 40px; height: 40px; }
+header strong { font-size: 21px; letter-spacing: 3px; flex: 1; }
+main { padding: 14px 14px 90px; }
+input, textarea { width: 100%; padding: 13px 16px; font: inherit; border: 1px solid #c9d3ea;
+  border-radius: 22px; background: white; color: inherit; }
+textarea { border-radius: 16px; resize: vertical; }
+button { font: inherit; font-weight: 600; border: 0; border-radius: 22px; padding: 12px 18px;
+  background: linear-gradient(135deg, #0a7bff, #0047d6); color: white; }
+button.leger { white-space: nowrap; background: #e6edfc; color: #0047d6; padding: 9px 13px; font-size: 14px; }
+nav { position: fixed; bottom: 0; left: 0; right: 0; height: 62px; display: flex;
+  background: white; border-top: 1px solid #dde4f3; z-index: 2; }
+nav a { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-decoration: none; color: #6b7494; font-size: 13px; }
+nav a.actif { color: #005ee6; font-weight: 700; }
+.message { background: white; padding: 10px 16px; border-radius: 18px; width: fit-content;
+  max-width: 80%; margin: 8px auto 8px 0; overflow-wrap: anywhere; box-shadow: 0 1px 3px #0001; }
+.moi { background: #0a63e8; color: white; margin: 8px 0 8px auto; }
+.barre { position: fixed; bottom: 62px; left: 0; right: 0; display: flex; gap: 8px;
+  padding: 10px; background: #eef2fb; }
+.barre input { flex: 1; min-width: 0; }
+.discussion { padding-bottom: 145px; }
+.carte, .post { background: white; border-radius: 16px; padding: 14px; box-shadow: 0 1px 4px #0001; }
+.carte button { width: 100%; margin-top: 8px; }
+.post { margin-top: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.post small { display: block; color: #6b7494; margin-bottom: 6px; }
+.post button { display: block; margin-top: 10px; background: #e6edfc; color: #06103a; padding: 8px 14px; }
+.accueil { max-width: 420px; margin: 0 auto; padding: 24px 18px; text-align: center; }
+.accueil img { width: 100%; border-radius: 16px; margin-bottom: 20px; }
+.accueil input, .accueil button { width: 100%; margin-bottom: 10px; }
+.accueil button.leger { padding: 12px; font-size: 16px; }

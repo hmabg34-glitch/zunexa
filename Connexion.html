@@ -3,28 +3,27 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
   <title>ZUNEXA - Connexion</title>
-  <style>
-    body { font-family: sans-serif; padding: 20px; }
-    input, button { display: block; width: 100%; box-sizing: border-box;
-      padding: 12px; margin: 10px 0; font-size: 16px; }
-  </style>
+  <link rel="icon" href="icone.png">
+  <link rel="apple-touch-icon" href="icone.png">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
-  <h2>ZUNEXA</h2>
-  <input id="email" type="email" placeholder="Adresse e-mail">
-  <input id="mdp" type="password" placeholder="Mot de passe (6 caractères min.)">
-  <button id="inscrire">Créer un compte</button>
-  <button id="connecter">Se connecter</button>
-  <p id="info"></p>
-
+  <main class="accueil">
+    <img src="logo.png" alt="ZUNEXA : connecter, partager, grandir">
+    <input id="email" type="email" placeholder="Adresse e-mail">
+    <input id="mdp" type="password" placeholder="Mot de passe (6 caractères min.)">
+    <button id="connecter">Se connecter</button>
+    <button id="inscrire" class="leger">Créer un compte</button>
+    <p id="info"></p>
+  </main>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword }
       from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
-    // REMPLACE ce bloc par TON firebaseConfig
-        const firebaseConfig = {
+    const firebaseConfig = {
       apiKey: "AIzaSyAPLaEU-_h2nzlROt-hM_ucey64jDR2-HY",
       authDomain: "zunexa-3b816.firebaseapp.com",
       projectId: "zunexa-3b816",
@@ -32,7 +31,6 @@
       messagingSenderId: "899170188584",
       appId: "1:899170188584:web:cf7050457773a716d6e41d"
     };
-
 
     const auth = getAuth(initializeApp(firebaseConfig));
     const $ = id => document.getElementById(id);

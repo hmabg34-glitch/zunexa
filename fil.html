@@ -3,23 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
   <title>ZUNEXA - Fil</title>
-  <style>
-    body { font-family: sans-serif; margin: 0; padding: 16px; background: #f2f2f2; }
-    textarea, #publier { width: 100%; box-sizing: border-box; padding: 12px; font-size: 16px; }
-    .post { background: white; padding: 12px; border-radius: 12px; margin-top: 12px;
-      white-space: pre-wrap; overflow-wrap: anywhere; }
-    .post button { padding: 8px 14px; margin-top: 8px; font-size: 15px; }
-    small { color: gray; }
-  </style>
+  <link rel="icon" href="icone.png">
+  <link rel="apple-touch-icon" href="icone.png">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
-  <h2>ZUNEXA</h2>
-  <p><a href="index.html">💬 Discussion</a></p>
-  <textarea id="texte" rows="3" maxlength="500" placeholder="Quoi de neuf ?"></textarea>
-  <button id="publier">Publier</button>
-  <div id="fil"></div>
-
+  <header>
+    <img src="icone.png" alt="">
+    <strong>ZUNEXA</strong>
+  </header>
+  <main>
+    <div class="carte">
+      <textarea id="texte" rows="3" maxlength="500" placeholder="Quoi de neuf ?"></textarea>
+      <button id="publier">Publier</button>
+    </div>
+    <div id="fil"></div>
+  </main>
+  <nav>
+    <a href="fil.html" class="actif">📰<span>Fil</span></a>
+    <a href="index.html">💬<span>Discussion</span></a>
+  </nav>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAuth, onAuthStateChanged }

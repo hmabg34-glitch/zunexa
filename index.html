@@ -3,29 +3,30 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ZUNEXA</title>
-  <style>
-    body { font-family: sans-serif; margin: 0; padding: 16px 16px 90px; background: #f2f2f2; }
-    .message { background: white; padding: 12px 16px; border-radius: 18px;
-      margin: 8px auto 8px 0; width: fit-content; max-width: 80%; overflow-wrap: anywhere; }
-    .moi { background: #0a7d5a; color: white; margin: 8px 0 8px auto; }
-    .barre { position: fixed; bottom: 0; left: 0; right: 0; display: flex;
-      gap: 8px; padding: 12px; background: white; }
-    input { flex: 1; min-width: 0; padding: 12px; font-size: 16px; }
-    button { padding: 12px 16px; }
-  </style>
+  <meta name="theme-color" content="#ffffff">
+  <title>ZUNEXA - Discussion</title>
+  <link rel="icon" href="icone.png">
+  <link rel="apple-touch-icon" href="icone.png">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
-  <h2>ZUNEXA</h2>
-  <p><a href="fil.html">📰 Fil d'actualité</a></p>
-  <button id="nom">Mon nom</button>
-  <button id="sortir">Déconnexion</button>
-  <div id="messages"></div>
+  <header>
+    <img src="icone.png" alt="">
+    <strong>ZUNEXA</strong>
+    <button id="nom" class="leger">Mon nom</button>
+    <button id="sortir" class="leger">Quitter</button>
+  </header>
+  <main class="discussion">
+    <div id="messages"></div>
+  </main>
   <div class="barre">
     <input id="texte" maxlength="500" placeholder="Écris un message">
     <button id="envoyer">Envoyer</button>
   </div>
-
+  <nav>
+    <a href="fil.html">📰<span>Fil</span></a>
+    <a href="index.html" class="actif">💬<span>Discussion</span></a>
+  </nav>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAuth, onAuthStateChanged, updateProfile, signOut }
