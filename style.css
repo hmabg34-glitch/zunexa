@@ -32,3 +32,6 @@ nav a.actif { color: #005ee6; font-weight: 700; }
 .accueil img { width: 100%; border-radius: 16px; margin-bottom: 20px; }
 .accueil input, .accueil button { width: 100%; margin-bottom: 10px; }
 .accueil button.leger { padding: 12px; font-size: 16px; }
+nav a { position: relative; }
+nav a.nouveau::after { content: ""; position: absolute; top: 8px; left: calc(50% + 9px);
+  width: 11px; height: 11px; border-radius: 50%; background: #e5243b; border: 2px solid white; }

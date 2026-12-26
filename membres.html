@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#ffffff">
   <title>ZUNEXA - Membres</title>
   <link rel="icon" href="icone.png">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=9">
   <style>
     h3 { margin: 6px 2px 10px; }
     .ligne { display: block; background: white; border-radius: 16px; padding: 12px 14px; margin-bottom: 8px;
@@ -92,13 +92,17 @@
             .sort((a, b) => b.date.toMillis() - a.date.toMillis());
           $("conversations").replaceChildren(...triees.map(c => {
             const autre = c.membres.find(m => m !== user.uid);
+            let vu = 0;
+            try { vu = Number(localStorage.getItem("vu_" + user.uid + "_" + autre)); } catch (e) {}
+            const point = c.date.toMillis() > vu ? "🔴 " : "";
             return ligne("prive.html?u=" + encodeURIComponent(autre),
-              noms.get(autre) || "Membre", c.dernier);
+              point + (noms.get(autre) || "Membre"), c.dernier);
           }));
           if (!triees.length) $("conversations").textContent = "Pas encore de message.";
         }, erreur);
       } catch (e) { erreur(e); }
     });
   </script>
+  <script type="module" src="notif.js"></script>
 </body>
 </html>

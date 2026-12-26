@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#ffffff">
   <title>ZUNEXA - Message privé</title>
   <link rel="icon" href="icone.png">
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=9">
   <style>
     h3 { margin: 0 0 10px; }
   </style>
@@ -62,6 +62,14 @@
       const conversation = doc(db, "conversations", membres.join("_"));
       const messages = collection(conversation, "messages");
 
+      // Tout ce qui s'affiche ici est considéré comme lu.
+      onSnapshot(conversation, fiche => {
+        if (!fiche.exists() || document.hidden) return;
+        const date = fiche.data({ serverTimestamps: "estimate" }).date.toMillis();
+        try { localStorage.setItem("vu_" + user.uid + "_" + autre, date); } catch (e) {}
+        dispatchEvent(new Event("vu"));
+      }, erreur);
+
       onSnapshot(query(messages, orderBy("date"), limitToLast(50)), liste => {
         $("messages").replaceChildren(...liste.docs.map(d => {
           const m = d.data();
@@ -90,5 +98,6 @@
       } catch (e) { erreur(e); }
     });
   </script>
+  <script type="module" src="notif.js"></script>
 </body>
 </html>
