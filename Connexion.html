@@ -16,11 +16,13 @@
     <input id="mdp" type="password" placeholder="Mot de passe (6 caractères min.)">
     <button id="connecter">Se connecter</button>
     <button id="inscrire" class="leger">Créer un compte</button>
+    <p><a id="oubli" href="#" style="color:#0047d6">Mot de passe oublié ?</a></p>
     <p id="info"></p>
   </main>
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword }
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+      sendPasswordResetEmail }
       from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
     const firebaseConfig = {
@@ -43,6 +45,22 @@
         $("info").textContent = "Erreur : " + e.code;
       }
     }
+
+    $("oubli").onclick = async ev => {
+      ev.preventDefault();
+      const email = $("email").value.trim();
+      if (!email) {
+        $("info").textContent = "Écris d'abord ton adresse e-mail en haut.";
+        return;
+      }
+      try {
+        auth.languageCode = "fr";
+        await sendPasswordResetEmail(auth, email);
+        $("info").textContent = "Si un compte existe pour cette adresse, un e-mail vient d'être envoyé. Regarde aussi dans les spams.";
+      } catch (e) {
+        $("info").textContent = "Erreur : " + e.code;
+      }
+    };
 
     $("inscrire").onclick = () => valider(createUserWithEmailAndPassword);
     $("connecter").onclick = () => valider(signInWithEmailAndPassword);
