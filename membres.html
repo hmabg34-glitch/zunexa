@@ -13,6 +13,7 @@
       text-decoration: none; color: inherit; box-shadow: 0 1px 4px #0001; }
     .ligne img { float: left; width: 42px; height: 42px; border-radius: 50%; margin-right: 10px; }
     .ligne { overflow: hidden; }
+    .ligne[hidden] { display: none; }
     .ligne small { display: block; color: #6b7494; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   </style>
 </head>
@@ -25,7 +26,9 @@
     <h3>✉️ Mes messages</h3>
     <div id="conversations"></div>
     <h3>👥 Membres</h3>
+    <input id="recherche" type="search" placeholder="🔎 Nom, métier ou ville" style="margin-bottom:10px">
     <div id="membres"></div>
+    <p id="aucun" hidden>Aucun membre trouvé.</p>
   </main>
   <nav>
     <a href="fil.html">📰<span>Fil</span></a>
@@ -63,6 +66,17 @@
         metier: "", ville: "", apropos: "" });
     }
 
+    // Sans majuscules ni accents : « etudiant » trouve « Étudiant ».
+    const simple = t => (t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+    function filtrer() {
+      const mots = simple($("recherche").value).split(/\s+/).filter(Boolean);
+      const fiches = [...$("membres").querySelectorAll(".ligne")];
+      for (const f of fiches) f.hidden = !mots.every(m => f.dataset.recherche.includes(m));
+      $("aucun").hidden = !mots.length || fiches.some(f => !f.hidden);
+    }
+    $("recherche").oninput = filtrer;
+
     function ligne(lien, titre, detail) {
       const a = document.createElement("a");
       a.className = "ligne";
@@ -86,6 +100,7 @@
           const p = d.data();
           const a = ligne("profil.html?u=" + encodeURIComponent(d.id), p.nom,
             [p.metier, p.ville].filter(Boolean).join(" · "));
+          a.dataset.recherche = simple([p.nom, p.metier, p.ville].join(" "));
           if (p.photo) {
             const img = document.createElement("img");
             img.src = p.photo;
@@ -94,6 +109,7 @@
           }
           return a;
         }));
+        filtrer();
         if (!autres.length) $("membres").textContent = "Aucun autre membre n'a encore rempli son profil.";
 
         onSnapshot(query(collection(db, "conversations"), where("membres", "array-contains", user.uid)), liste => {
