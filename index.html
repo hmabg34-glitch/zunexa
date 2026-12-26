@@ -32,7 +32,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAuth, onAuthStateChanged, signOut }
       from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-    import { getFirestore, collection, addDoc, query, orderBy, limitToLast,
+    import { getFirestore, doc, getDoc, setDoc, collection, addDoc, query, orderBy, limitToLast,
       onSnapshot, serverTimestamp }
       from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
@@ -50,10 +50,19 @@
     const messages = collection(getFirestore(app), "messages");
     const $ = id => document.getElementById(id);
 
+    // Chaque membre reçoit une fiche dès sa première visite.
+    async function creerFiche(db, user) {
+      const fiche = doc(db, "profils", user.uid);
+      if ((await getDoc(fiche)).exists()) return;
+      await setDoc(fiche, { nom: user.displayName || user.email.split("@")[0].slice(0, 30),
+        metier: "", ville: "", apropos: "" });
+    }
+
     let arret;
     onAuthStateChanged(auth, user => {
       if (arret) arret();
       if (!user) { location.href = "Connexion.html"; return; }
+      creerFiche(getFirestore(app), user).catch(e => console.error(e));
 
       arret = onSnapshot(query(messages, orderBy("date"), limitToLast(50)), liste => {
         $("messages").replaceChildren(...liste.docs.map(doc => {

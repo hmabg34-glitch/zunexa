@@ -35,7 +35,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAuth, onAuthStateChanged }
       from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-    import { getFirestore, collection, getDocs, query, where, onSnapshot }
+    import { getFirestore, doc, getDoc, setDoc, collection, getDocs, query, where, onSnapshot }
       from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -53,6 +53,14 @@
     const $ = id => document.getElementById(id);
     const erreur = e => alert("Erreur : " + e.code);
 
+    // Chaque membre reçoit une fiche dès sa première visite.
+    async function creerFiche(db, user) {
+      const fiche = doc(db, "profils", user.uid);
+      if ((await getDoc(fiche)).exists()) return;
+      await setDoc(fiche, { nom: user.displayName || user.email.split("@")[0].slice(0, 30),
+        metier: "", ville: "", apropos: "" });
+    }
+
     function ligne(lien, titre, detail) {
       const a = document.createElement("a");
       a.className = "ligne";
@@ -68,6 +76,7 @@
     onAuthStateChanged(auth, async user => {
       if (!user) { location.href = "Connexion.html"; return; }
       try {
+        await creerFiche(db, user);
         const fiches = await getDocs(collection(db, "profils"));
         const noms = new Map(fiches.docs.map(d => [d.id, d.data().nom]));
         const autres = fiches.docs.filter(d => d.id !== user.uid);
