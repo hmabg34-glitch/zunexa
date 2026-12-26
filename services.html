@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>ZUNEXA - Services</title>
+  <link rel="icon" href="icone.png">
+  <link rel="stylesheet" href="style.css?v=9">
+  <style>
+    .carte input, .carte textarea { margin-top: 8px; }
+    #recherche { margin-top: 14px; }
+    .post h3 { margin: 0 0 6px; }
+    .post button { display: inline-block; margin-right: 8px; }
+    .post[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="icone.png" alt="">
+    <strong>ZUNEXA</strong>
+  </header>
+  <main>
+    <form id="form" class="carte">
+      <strong>Proposer un service</strong>
+      <input id="titre" maxlength="60" placeholder="Service (ex. : réparation de téléphones)" required>
+      <input id="ville" maxlength="40" placeholder="Ville">
+      <textarea id="description" rows="3" maxlength="400" placeholder="Décris ton service" required></textarea>
+      <button>Publier mon service</button>
+    </form>
+    <input id="recherche" type="search" placeholder="🔎 Service, ville ou nom">
+    <div id="services"></div>
+  </main>
+  <nav>
+    <a href="fil.html">📰<span>Fil</span></a>
+    <a href="index.html">💬<span>Discussion</span></a>
+    <a href="services.html" class="actif">💼<span>Services</span></a>
+    <a href="membres.html">👥<span>Membres</span></a>
+    <a href="profil.html">👤<span>Profil</span></a>
+  </nav>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged }
+      from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, query, orderBy, limit,
+      onSnapshot, serverTimestamp, deleteDoc }
+      from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAPLaEU-_h2nzlROt-hM_ucey64jDR2-HY",
+      authDomain: "zunexa-3b816.firebaseapp.com",
+      projectId: "zunexa-3b816",
+      storageBucket: "zunexa-3b816.firebasestorage.app",
+      messagingSenderId: "899170188584",
+      appId: "1:899170188584:web:cf7050457773a716d6e41d"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const services = collection(getFirestore(app), "services");
+    const $ = id => document.getElementById(id);
+    const ADMINS = ["y2gephwmR9eVMhOZr0x9ehMDrPA3", "8GzY5r9dVwMbvHUMPVhkjPmOrPH2"];
+    const simple = t => (t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const el = (balise, texte, classe) => {
+      const e = document.createElement(balise);
+      if (texte) e.textContent = texte;
+      if (classe) e.className = classe;
+      return e;
+    };
+
+    function filtrer() {
+      const mots = simple($("recherche").value).split(/\s+/).filter(Boolean);
+      for (const c of $("services").children)
+        c.hidden = !mots.every(m => c.dataset.recherche.includes(m));
+    }
+    $("recherche").oninput = filtrer;
+
+    function carte(d, user) {
+      const s = d.data({ serverTimestamps: "estimate" });
+      const c = el("div", "", "post");
+      c.dataset.recherche = simple([s.titre, s.ville, s.nom, s.description].join(" "));
+      const auteur = el("a", s.nom);
+      auteur.href = "profil.html?u=" + encodeURIComponent(s.uid);
+      const info = el("small");
+      info.append(auteur, s.ville ? " · 📍 " + s.ville : "");
+      c.append(el("h3", s.titre), info, el("div", s.description));
+      if (s.uid !== user.uid) {
+        const b = el("button", "✉️ Contacter");
+        b.onclick = () => location.href = "prive.html?u=" + encodeURIComponent(s.uid);
+        c.append(b);
+      }
+      if (s.uid === user.uid || ADMINS.includes(user.uid)) {
+        const b = el("button", "🗑️");
+        b.title = "Supprimer";
+        b.onclick = async () => {
+          if (!confirm("Supprimer ce service ?")) return;
+          try { await deleteDoc(d.ref); }
+          catch (e) { alert("Erreur : " + e.code); }
+        };
+        c.append(b);
+      }
+      return c;
+    }
+
+    let arret;
+    onAuthStateChanged(auth, user => {
+      if (arret) arret();
+      if (!user) { location.href = "Connexion.html"; return; }
+      arret = onSnapshot(query(services, orderBy("date", "desc"), limit(100)), liste => {
+        $("services").replaceChildren(...liste.docs.map(d => carte(d, user)));
+        filtrer();
+      }, e => alert("Erreur : " + e.code));
+    });
+
+    $("form").onsubmit = async ev => {
+      ev.preventDefault();
+      const user = auth.currentUser;
+      const titre = $("titre").value.trim();
+      const description = $("description").value.trim();
+      const ville = $("ville").value.trim();
+      if (!user || !titre || !description) return;
+      try {
+        await addDoc(services, { uid: user.uid,
+          nom: user.displayName || user.email.split("@")[0].slice(0, 30),
+          titre, description, ville, date: serverTimestamp() });
+        $("form").reset();
+      } catch (e) { alert("Erreur : " + e.code); }
+    };
+  </script>
+  <script type="module" src="notif.js"></script>
+</body>
+</html>

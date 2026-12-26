@@ -39,3 +39,13 @@ onAuthStateChanged(getAuth(app), user => {
   addEventListener("vu", verifier);
   addEventListener("pageshow", verifier);
 });
+
+// Ajoute l'onglet Services sur les pages qui ne l'ont pas encore.
+if (!document.querySelector('nav a[href="services.html"]')) {
+  const lien = document.createElement("a");
+  lien.href = "services.html";
+  const texte = document.createElement("span");
+  texte.textContent = "Services";
+  lien.append("💼", texte);
+  onglet.before(lien);
+}
