@@ -9,7 +9,8 @@
   <link rel="apple-touch-icon" href="icone.png">
   <link rel="stylesheet" href="style.css?v=3">
   <style>
-    .post .actions { display: flex; gap: 8px; margin-top: 10px; }
+    .post button[hidden] { display: none; }
+    .post .actions { flex-wrap: wrap; display: flex; gap: 8px; margin-top: 10px; }
     .post .actions button { margin: 0; }
     .zone { margin-top: 10px; white-space: normal; }
     .com { background: #f1f4fb; border-radius: 14px; padding: 8px 12px; margin-bottom: 6px;
@@ -40,7 +41,7 @@
     import { getAuth, onAuthStateChanged }
       from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
     import { getFirestore, collection, addDoc, query, orderBy, limit, limitToLast,
-      onSnapshot, serverTimestamp, updateDoc, arrayUnion, arrayRemove }
+      onSnapshot, serverTimestamp, updateDoc, deleteDoc, arrayUnion, arrayRemove }
       from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -78,10 +79,18 @@
       zone.hidden = true;
       saisie.append(champ, envoyer);
       zone.append(liste, saisie);
-      actions.append(jaime, commenter);
+      const supprimer = el("button", "", "🗑️");
+      supprimer.title = "Supprimer";
+      supprimer.hidden = true;
+      supprimer.onclick = async () => {
+        if (!confirm("Supprimer cette publication ?")) return;
+        try { await deleteDoc(ref); }
+        catch (e) { alert("Erreur : " + e.code); }
+      };
+      actions.append(jaime, commenter, supprimer);
       carte.append(entete, texte, actions, zone);
 
-      const c = { carte, entete, texte, jaime, arret: null };
+      const c = { carte, entete, texte, jaime, supprimer, arret: null };
       const commentaires = collection(ref, "commentaires");
       commenter.onclick = () => {
         zone.hidden = !zone.hidden;
@@ -124,6 +133,7 @@
           if (!c) { c = creerCarte(d.ref); cartes.set(d.id, c); }
           c.entete.textContent = p.nom + " · " + p.date.toDate().toLocaleString("fr-FR");
           c.texte.textContent = p.texte;
+          c.supprimer.hidden = p.uid !== user.uid;
           const fans = new Set(p.jaime || []);
           const aime = fans.has(user.uid);
           c.jaime.textContent = (aime ? "❤️ " : "🤍 ") + "J'aime · " + fans.size;
