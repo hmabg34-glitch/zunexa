@@ -17,6 +17,8 @@
     .fiche p { margin: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
     #form { margin-top: 12px; }
     #form input, #form textarea { margin-top: 8px; }
+    .avatar img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+    .choisir { display: block; margin-top: 10px; color: #0047d6; font-weight: 600; }
     [hidden] { display: none !important; }
   </style>
 </head>
@@ -36,6 +38,9 @@
     </div>
     <form id="form" class="carte" hidden>
       <strong>Modifier mon profil</strong>
+      <label class="choisir">📷 Choisir une photo
+        <input id="photo" type="file" accept="image/*" hidden>
+      </label>
       <input id="nom" maxlength="30" placeholder="Nom" required>
       <input id="metier" maxlength="60" placeholder="Métier (ex. : technicien GSM)">
       <input id="ville" maxlength="40" placeholder="Ville">
@@ -70,9 +75,40 @@
     const db = getFirestore(app);
     const $ = id => document.getElementById(id);
 
+    let photo = "";
+
+    function montrerAvatar(nom, image) {
+      if (!image) {
+        $("avatar").textContent = (Array.from(nom)[0] || "?").toUpperCase();
+        return;
+      }
+      const img = document.createElement("img");
+      img.src = image;
+      img.alt = "";
+      $("avatar").replaceChildren(img);
+    }
+
+    // La photo est recadrée en carré et réduite avant d'être enregistrée.
+    $("photo").onchange = async () => {
+      const fichier = $("photo").files[0];
+      if (!fichier) return;
+      try {
+        const image = await createImageBitmap(fichier);
+        const cote = Math.min(image.width, image.height);
+        const toile = document.createElement("canvas");
+        toile.width = toile.height = 256;
+        toile.getContext("2d").drawImage(image, (image.width - cote) / 2,
+          (image.height - cote) / 2, cote, cote, 0, 0, 256, 256);
+        photo = toile.toDataURL("image/jpeg", 0.8);
+        montrerAvatar($("nom").value, photo);
+        alert("Photo prête. Touche Enregistrer pour la garder.");
+      } catch (e) { alert("Impossible de lire cette photo. Essaie une autre."); }
+    };
+
     function afficher(p) {
       $("vnom").textContent = p.nom;
-      $("avatar").textContent = (Array.from(p.nom)[0] || "?").toUpperCase();
+      photo = p.photo || "";
+      montrerAvatar(p.nom, photo);
       $("vmetier").textContent = p.metier ? "💼 " + p.metier : "";
       $("vville").textContent = p.ville ? "📍 " + p.ville : "";
       $("vapropos").textContent = p.apropos || "";
@@ -105,6 +141,7 @@
       const p = {};
       for (const champ of ["nom", "metier", "ville", "apropos"]) p[champ] = $(champ).value.trim();
       if (!user || !p.nom) return;
+      if (photo) p.photo = photo;
       try {
         await setDoc(doc(db, "profils", user.uid), p);
         await updateProfile(user, { displayName: p.nom });
